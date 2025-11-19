@@ -92,8 +92,42 @@ def shortest_path(source, target):
     If no possible path, returns None.
     """
 
-    # TODO
-    raise NotImplementedError
+    if source == target:
+        return []
+
+    from util import Node, QueueFrontier
+
+
+    start = Node(state=source, parent=None, action=None)
+    frontier = QueueFrontier()
+    frontier.add(start)
+    explored = set()
+
+    while True:
+        if frontier.empty():
+            return None  # No path
+
+        node = frontier.remove()
+        explored.add(node.state)
+
+
+        for movie_id, person_id in neighbors_for_person(node.state):
+            if person_id in explored or frontier.contains_state(person_id):
+                continue
+
+            child = Node(state=person_id, parent=node, action=movie_id)
+
+
+            if person_id == target:
+                path = []
+                n = child
+                while n.parent is not None:
+                    path.append((n.action, n.state))  # (movie_id, person_id)
+                    n = n.parent
+                path.reverse()
+                return path
+
+            frontier.add(child)
 
 
 def person_id_for_name(name):
